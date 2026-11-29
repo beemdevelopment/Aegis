@@ -159,6 +159,7 @@ public abstract class IntroBaseActivity extends AegisActivity implements IntroAc
                         : View.INVISIBLE);
         if (pos == _slides.size() - 1) {
             _btnNext.setIconResource(R.drawable.ic_outline_check_24);
+            _btnNext.setContentDescription(getString(R.string.done));
         }
         _slideIndicator.setSlideCount(_slides.size());
         _slideIndicator.setCurrentSlide(pos);
