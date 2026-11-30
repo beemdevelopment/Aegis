@@ -187,6 +187,7 @@
     <string name="password_reminder_freq_biweekly">İki haftada bir</string>
     <string name="password_reminder_freq_monthly">Ayda bir</string>
     <string name="password_reminder_freq_quarterly">Üç ayda bir</string>
+    <string name="enter_password_proton_message">Görünüşe göre bu Proton Authenticator yedekleme şifrelenmiş. Lütfen aşağıya parolayı girin.</string>
     <string name="enter_password_2fas_message">Görünüşe göre bu 2FAS yedekleme şifrelenmiş. Lütfen aşağıya parolayı girin.</string>
     <string name="enter_password_authy_message">Görünüşe göre Authy kodlarınız şifreli. Lütfen Aegis\'i kapatın Authy\'i açın ve parolanızla kodlarınızın kilidini açın. Bunun yerine aşağıya parolanızı girerseniz Aegis, Authy kodlarınızı sizin için deşifre etmeyi deneyebilir.</string>
     <string name="enter_password_aegis_title">Lütfen içe aktarma şifresini girin</string>
@@ -511,6 +512,7 @@
     <string name="dialog_wipe_entries_message">Kasanızda zaten girdiler bulunmaktadır. İçe aktarmadan önce bu girdileri silmek istediğinize emin misiniz?\n\n<b>Deponun içinde bulunan girdilere erişiminizi sonsuza dek kaybedeceksiniz.</b></string>
     <string name="dialog_wipe_entries_checkbox">Kasa içeriklerini temizle</string>
     <string name="import_from_clipboard_title">Panodan içe aktar</string>
+    <string name="import_from_clipboard_message">Panoda geçerli bir otpauth URI\'si bulduk.\n\n<b>Ad</b>: %1$s\n<b>Sağlayıcı</b>: %2$s\n\nBu girişi bu bilgilerle doldurmak ister misiniz?</string>
     <string name="panic_trigger_ignore_toast">Aegis panik tetiği algıladı, ancak bu ayar devre dışı, göz ardı ediliyor</string>
     <string name="pref_panic_trigger_title">Panik tetiklendiğinde kasayı sil</string>
     <string name="pref_panic_trigger_summary">Ripple\'dan panik tetiklenmesi alınca kasayı sil</string>
