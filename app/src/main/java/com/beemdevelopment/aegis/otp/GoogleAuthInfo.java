@@ -148,6 +148,10 @@ public class GoogleAuthInfo implements Transferable, Serializable {
             String algorithm = uri.getQueryParameter("algorithm");
             if (algorithm != null) {
                 info.setAlgorithm(algorithm);
+                // MD5 is too short for HOTP truncation, only mOTP can use it
+                if (!(info instanceof MotpInfo) && info.getAlgorithm(false).equals(MotpInfo.ALGORITHM)) {
+                    throw new GoogleAuthInfoException(uri, String.format("Unsupported algorithm for %s: %s", info.getTypeId(), algorithm));
+                }
             }
             String digits = uri.getQueryParameter("digits");
             if (digits != null) {

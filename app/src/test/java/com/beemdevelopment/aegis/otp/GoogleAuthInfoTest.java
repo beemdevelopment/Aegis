@@ -16,6 +16,14 @@ public class GoogleAuthInfoTest {
     }
 
     @Test
+    public void testGoogleAuthInfoRejectsMd5() {
+        for (String type : new String[]{"totp", "hotp", "steam", "yaotp"}) {
+            String uri = String.format("otpauth://%s/test?secret=AAAA&counter=0&algorithm=MD5", type);
+            assertThrows(GoogleAuthInfoException.class, () -> GoogleAuthInfo.parseUri(uri));
+        }
+    }
+
+    @Test
     public void testOtpInfoEmptySecret() throws OtpInfoException {
         OtpInfo info = new TotpInfo(new byte[0]);
         assertThrows(OtpInfoException.class, info::getOtp);
