@@ -2,36 +2,36 @@ O Aegis Authenticator é um aplicativo gratuito, seguro e de código aberto para
 
 <b>Compatibilidade</b>
 
-O Aegis é compatível com os algoritmos HOTP e TOTP, padrões amplamente utilizados e aceitos pelo setor. Isso permite usá-lo com milhares de serviços. Qualquer serviço compatível com o Google Authenticator também funciona com o Aegis.
+O Aegis é compatível com os algoritmos HOTP e TOTP, padrões amplamente utilizados e aceitos. Isso garante compatibilidade com milhares de serviços. Qualquer serviço compatível com o Google Authenticator também funciona com o Aegis.
 
 <b>Criptografia e desbloqueio biométrico</b>
 
-Todas as suas senhas de uso único ficam armazenadas em um cofre. Se você definir uma senha (altamente recomendado), o cofre será protegido por criptografia robusta. Assim, mesmo que alguém mal-intencionado obtenha o arquivo do cofre, não poderá acessar seu conteúdo sem conhecer a senha.
+Todas as senhas de uso único são armazenadas em um cofre. Se você definir uma senha (altamente recomendado), o cofre será protegido por criptografia robusta. Mesmo que alguém mal-intencionado obtenha o arquivo, não poderá acessar seu conteúdo sem a senha.
 
-Digitar a senha sempre que precisar consultar um código pode ser inconveniente. Por isso, se seu dispositivo tiver um sensor biométrico, você também poderá ativar o desbloqueio por impressão digital ou reconhecimento facial.
+Digitar a senha sempre que precisar consultar um código pode ser inconveniente. Se seu dispositivo tiver sensor biométrico, você também poderá ativar o desbloqueio por impressão digital ou reconhecimento facial.
 
 <b>Organização</b>
 
-Com o tempo, você provavelmente acumulará dezenas de entradas no cofre. O Aegis oferece várias opções para facilitar a localização de cada uma delas.
+Com o tempo, você provavelmente acumulará dezenas de entradas no cofre. O Aegis oferece várias opções para facilitar sua organização e localização.
 
-Defina ícones personalizados para identificar suas entradas, pesquise pelo nome da conta ou do serviço e organize seus códigos em grupos personalizados. Assim, você pode separar facilmente suas contas pessoais, profissionais e de redes sociais.
+Defina ícones personalizados, pesquise pelo nome da conta ou do serviço e agrupe suas entradas para facilitar o acesso. Você pode criar grupos separados para contas pessoais, profissionais e redes sociais.
 
 <b>Backups</b>
 
-Para evitar perder o acesso às suas contas online, o Aegis pode criar backups automáticos do cofre em um local escolhido por você.
+Para evitar perder o acesso às suas contas online, o Aegis pode criar backups automáticos do cofre em um local de sua escolha.
 
-Se o serviço de armazenamento em nuvem for compatível com o Storage Access Framework (SAF) do Android, como o Nextcloud, também será possível salvar backups automáticos na nuvem. Você ainda pode exportar o cofre manualmente.
+Se seu serviço de nuvem for compatível com o Storage Access Framework (SAF) do Android, como o Nextcloud, também poderá salvar backups automaticamente na nuvem. A exportação manual do cofre também está disponível.
 
 <b>Migração</b>
 
-Para facilitar a migração, o Aegis permite importar entradas de vários outros aplicativos autenticadores, incluindo: 2FAS Authenticator, Authenticator Plus, Authy, andOTP, FreeOTP, FreeOTP+, Google Authenticator, Microsoft Authenticator, Steam, TOTP Authenticator e WinAuth.
+Para facilitar a migração, o Aegis permite importar entradas de diversos aplicativos autenticadores, incluindo: 2FAS Authenticator, Authenticator Plus, Authy, andOTP, FreeOTP, FreeOTP+, Google Authenticator, Microsoft Authenticator, Steam, TOTP Authenticator e WinAuth.
 
-É necessário ter acesso root para importar dados dos aplicativos que não oferecem uma opção de exportação.
+É necessário ter acesso root para importar dados de aplicativos que não oferecem opção de exportação.
 
-<b>Visão geral dos recursos</b>
+<b>Recursos</b>
 
-<ul><li>Gratuito e de código aberto</li><li>Seguro<ul><li>Cofre criptografado, protegido por senha ou biometria</li><li>Proteção contra capturas de tela</li><li>Toque para revelar os códigos</li></ul></li><li>Compatível com o Google Authenticator</li><li>Suporte aos algoritmos padrão do setor: HOTP e TOTP</li><li>Várias maneiras de adicionar entradas<ul><li>Ler um código QR ou uma imagem que o contenha</li><li>Inserir os dados manualmente</li><li>Importar de outros aplicativos autenticadores populares</li></ul></li><li>Organização<ul><li>Ordenação alfabética ou personalizada</li><li>Ícones personalizados ou gerados automaticamente</li><li>Organização de entradas em grupos</li><li>Edição avançada de entradas</li><li>Pesquisa por nome ou emissor</li></ul></li><li>Design Material com temas Claro, Escuro e AMOLED</li><li>Exportação em texto simples ou criptografada</li><li>Backups automáticos do cofre em um local escolhido por você</li></ul>
+<ul><li>Gratuito e de código aberto</li><li>Seguro<ul><li>Cofre criptografado, desbloqueável por senha ou biometria</li><li>Proteção contra capturas de tela</li><li>Toque para revelar</li></ul></li><li>Compatível com o Google Authenticator</li><li>Suporte aos algoritmos padrão do setor: HOTP e TOTP</li><li>Diversas formas de adicionar entradas<ul><li>Ler códigos QR ou imagens que os contenham</li><li>Inserir dados manualmente</li><li>Importar de outros aplicativos autenticadores populares</li></ul></li><li>Organização<ul><li>Ordenação alfabética ou personalizada</li><li>Ícones personalizados ou gerados automaticamente</li><li>Agrupamento de entradas</li><li>Edição avançada de entradas</li><li>Pesquisa por nome ou emissor</li></ul></li><li>Design Material com temas Claro, Escuro e AMOLED</li><li>Exportação em texto simples ou criptografada</li><li>Backups automáticos do cofre em um local de sua escolha</li></ul>
 
 <b>Código aberto e licença</b>
 
-O Aegis Authenticator é de código aberto e está licenciado sob a GPL v3. Seu código-fonte está disponível em: http://github.com/beemdevelopment/Aegis
+O Aegis Authenticator é de código aberto, licenciado sob a GPL v3. O código-fonte está disponível em: http://github.com/beemdevelopment/Aegis
