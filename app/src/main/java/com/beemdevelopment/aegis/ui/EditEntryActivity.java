@@ -94,7 +94,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 public class EditEntryActivity extends AegisActivity {
@@ -503,30 +502,22 @@ public class EditEntryActivity extends AegisActivity {
     }
 
     private void discardAndFinish() {
-        AtomicReference<String> msg = new AtomicReference<>();
-        AtomicReference<VaultEntry> entry = new AtomicReference<>();
+        VaultEntry entry = null;
         try {
-            entry.set(parseEntry());
-        } catch (ParseException e) {
-            msg.set(e.getMessage());
+            entry = parseEntry();
+        } catch (ParseException ignored) {
+            // onSave parses the entry again and shows the error
         }
 
-        if (!hasUnsavedChanges(entry.get())) {
+        if (!hasUnsavedChanges(entry)) {
             finish();
             return;
         }
 
-        // ask for confirmation if the entry has been changed
+        // ask for confirmation if the entry has been changed. saving goes through onSave,
+        // so that new entries are checked for duplicates here too
         Dialogs.showDiscardDialog(EditEntryActivity.this,
-                (dialog, which) -> {
-                    // if the entry couldn't be parsed, we show an error dialog
-                    if (msg.get() != null) {
-                        onSaveError(msg.get());
-                        return;
-                    }
-
-                    addAndFinish(entry.get());
-                },
+                (dialog, which) -> onSave(),
                 (dialog, which) -> finish()
         );
     }
@@ -666,18 +657,26 @@ public class EditEntryActivity extends AegisActivity {
     }
 
     private void addAndFinish(VaultEntry entry) {
-        // It's possible that the new entry was already added to the vault, but writing the
-        // vault to disk failed, causing the user to tap 'Save' again. Calling addEntry
-        // again would cause a crash in that case, so the isEntryDuplicate check prevents
-        // that.
         VaultRepository vault = _vaultManager.getVault();
+        List<VaultEntry> oldEntries = new ArrayList<>(vault.getEntries());
+
+        // Calling addEntry for an entry that's already in the vault would cause a crash.
+        // That shouldn't be possible, because a failed save is rolled back below, but the
+        // isEntryDuplicate check guards against it anyway (e.g. if this is called twice
+        // in quick succession).
         if (_isNew && !vault.isEntryDuplicate(entry)) {
             vault.addEntry(entry);
         } else {
             vault.replaceEntry(entry);
         }
 
-        saveAndFinish(entry, false);
+        if (!saveAndFinish(entry, false)) {
+            // Undo the change in memory if saving failed, so that the vault still matches
+            // the vault file. Otherwise, a later save would write a change that the user
+            // may have abandoned, and trying again would find the new entry to be a
+            // duplicate of itself.
+            vault.restoreEntries(oldEntries);
+        }
     }
 
     private void setLastUsedTimestamp(long timestamp) {
@@ -691,19 +690,34 @@ public class EditEntryActivity extends AegisActivity {
     }
 
     private void deleteAndFinish(VaultEntry entry) {
-        _vaultManager.getVault().removeEntry(entry);
-        saveAndFinish(entry, true);
+        VaultRepository vault = _vaultManager.getVault();
+        List<VaultEntry> oldEntries = new ArrayList<>(vault.getEntries());
+        vault.removeEntry(entry);
+
+        if (!saveAndFinish(entry, true)) {
+            // Undo the change in memory if saving failed, so that the vault still matches
+            // the vault file. Otherwise, a later save would delete the entry after all,
+            // and trying to save or delete it again from this screen would cause a crash.
+            vault.restoreEntries(oldEntries);
+        }
     }
 
-    private void saveAndFinish(VaultEntry entry, boolean delete) {
+    /**
+     * Saves the vault and finishes this activity if that succeeded.
+     * @return whether saving the vault succeeded.
+     */
+    private boolean saveAndFinish(VaultEntry entry, boolean delete) {
         Intent intent = new Intent();
         intent.putExtra("entryUUID", entry.getUUID());
         intent.putExtra("delete", delete);
 
-        if (saveAndBackupVault()) {
-            setResult(RESULT_OK, intent);
-            finish();
+        if (!saveAndBackupVault()) {
+            return false;
         }
+
+        setResult(RESULT_OK, intent);
+        finish();
+        return true;
     }
 
     private int parsePeriod() throws ParseException {
@@ -918,12 +932,20 @@ public class EditEntryActivity extends AegisActivity {
                     .setTitle(R.string.dialog_duplicate_entry_overwrite_dialog_title)
                     .setMessage(message)
                     .setPositiveButton(R.string.action_delete, (d, which) -> {
-                        for (VaultEntry dup : duplicates) {
-                            _vaultManager.getVault().removeEntry(dup);
-                        }
+                        VaultRepository vault = _vaultManager.getVault();
+                        List<VaultEntry> oldEntries = new ArrayList<>(vault.getEntries());
+
+                        // Have the new entry take over the position of the first entry it
+                        // replaces, instead of it ending up at the bottom of the list
+                        vault.replaceEntries(duplicates, newEntry);
 
                         dialog.dismiss();
-                        addAndFinish(newEntry);
+                        if (!saveAndFinish(newEntry, false)) {
+                            // The replaced entries are still present in the vault file if saving
+                            // failed. Put them back in memory too, so that they're not deleted by
+                            // a later save if the user decides to abandon the overwrite.
+                            vault.restoreEntries(oldEntries);
+                        }
                     })
                     .setNegativeButton(android.R.string.no, null)
                     .show();

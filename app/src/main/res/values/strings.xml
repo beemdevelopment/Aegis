@@ -383,8 +383,8 @@
     <string name="dialog_duplicate_entry_cancel_title">Cancel save</string>
     <string name="dialog_duplicate_entry_cancel_subtitle">Allows you to edit the entry before attempting to save it again</string>
     <plurals name="dialog_duplicate_entry_overwrite_dialog_message">
-        <item quantity="one">Are you sure you want to delete %d entry with the following name:\n\n%s - %s</item>
-        <item quantity="other">Are you sure you want to delete %d entries with the following name:\n\n%s - %s</item>
+        <item quantity="one">Are you sure you want to delete %d entry with the following name:\n\n%s - %s\n\nThe existing entry\'s secret, note, groups, icon, favorite status and usage history will be permanently lost.</item>
+        <item quantity="other">Are you sure you want to delete %d entries with the following name:\n\n%s - %s\n\nThe existing entries\' secrets, notes, groups, icons, favorite status and usage history will be permanently lost.</item>
     </plurals>
 
     <string name="dialog_duplicate_entry_overwrite_dialog_title">Confirm deletion</string>
