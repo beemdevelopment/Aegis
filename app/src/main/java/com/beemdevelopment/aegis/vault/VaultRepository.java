@@ -9,6 +9,7 @@ import androidx.core.util.AtomicFile;
 import com.beemdevelopment.aegis.otp.GoogleAuthInfo;
 import com.beemdevelopment.aegis.util.Cloner;
 import com.beemdevelopment.aegis.util.IOUtils;
+import com.beemdevelopment.aegis.util.UUIDMap;
 import com.google.zxing.WriterException;
 
 import org.json.JSONObject;
@@ -21,8 +22,10 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -248,6 +251,22 @@ public class VaultRepository {
 
     public VaultEntry replaceEntry(VaultEntry entry) {
         return _vault.getEntries().replace(entry);
+    }
+
+    /**
+     * Replaces all entries in the vault with the given entries, in the given order. This
+     * can be used to roll back changes to the entries, by passing a copy of the result
+     * of {@link #getEntries()} that was made before the changes.
+     */
+    public void restoreEntries(Collection<VaultEntry> entries) {
+        // Copy the entries first, in case we were given a view of the entries in the vault
+        List<VaultEntry> copy = new ArrayList<>(entries);
+
+        UUIDMap<VaultEntry> map = _vault.getEntries();
+        map.wipe();
+        for (VaultEntry entry : copy) {
+            map.add(entry);
+        }
     }
 
     public VaultEntry editEntry(VaultEntry entry, EntryEditor editor) {

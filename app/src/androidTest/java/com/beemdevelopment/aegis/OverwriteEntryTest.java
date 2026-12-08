@@ -1,8 +1,10 @@
 package com.beemdevelopment.aegis;
 
 import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.Espresso.openActionBarOverflowOrOptionsMenu;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
+import static androidx.test.espresso.action.ViewActions.longClick;
 import static androidx.test.espresso.action.ViewActions.pressBack;
 import static androidx.test.espresso.action.ViewActions.typeText;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
@@ -13,10 +15,12 @@ import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.test.core.app.ActivityScenario;
+import androidx.test.espresso.contrib.RecyclerViewActions;
 import androidx.test.espresso.matcher.RootMatchers;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.LargeTest;
@@ -24,6 +28,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 
 import com.beemdevelopment.aegis.crypto.CryptoUtils;
 import com.beemdevelopment.aegis.encoding.Base32;
+import com.beemdevelopment.aegis.otp.TotpInfo;
 import com.beemdevelopment.aegis.rules.ScreenshotTestRule;
 import com.beemdevelopment.aegis.ui.MainActivity;
 import com.beemdevelopment.aegis.ui.views.EntryAdapter;
@@ -36,9 +41,11 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
@@ -54,6 +61,43 @@ public class OverwriteEntryTest extends AegisTest {
     @Before
     public void before() {
         initPlainVault();
+    }
+
+    @Test
+    public void testOverwriteFailedSave() throws Exception {
+        VaultRepository vault = _vaultManager.getVault();
+        List<VaultEntry> oldEntries = new ArrayList<>(vault.getEntries());
+        VaultEntry target = oldEntries.get(1);
+        byte[] secret = CryptoUtils.generateRandomBytes(20);
+
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            enterNewEntry(target, secret);
+
+            // Make saving the vault fail by putting a directory in the place of the
+            // temporary file that the vault is written to
+            File blocker = new File(getApp().getFilesDir(), VaultRepository.FILENAME + ".new");
+            assertTrue(blocker.mkdir());
+            try {
+                confirmOverwrite(target, 1);
+            } finally {
+                assertTrue(blocker.delete());
+            }
+
+            // Since saving failed, we should still be on the edit screen and the vault
+            // should be unchanged, both in memory and on disk
+            onView(withId(R.id.action_save)).check(matches(isDisplayed()));
+            List<VaultEntry> entries = new ArrayList<>(vault.getEntries());
+            assertEquals(oldEntries.size(), entries.size());
+            for (int i = 0; i < oldEntries.size(); i++) {
+                assertSame(oldEntries.get(i), entries.get(i));
+            }
+            assertEquals(uuids(oldEntries), uuids(readEntriesFromDisk()));
+
+            // Trying again should bring up the duplicate sheet again, and succeed this time
+            onView(withId(R.id.action_save)).perform(click());
+            confirmOverwrite(target, 1);
+            assertOverwritten(scenario, oldEntries, target, secret);
+        }
     }
 
     @Test
@@ -77,6 +121,107 @@ public class OverwriteEntryTest extends AegisTest {
             confirmOverwrite(target, 1);
             assertOverwritten(scenario, oldEntries, target, secret);
         }
+    }
+
+    @Test
+    public void testAddFailedSave() throws Exception {
+        VaultRepository vault = _vaultManager.getVault();
+        List<VaultEntry> oldEntries = new ArrayList<>(vault.getEntries());
+        VaultEntry target = generateEntry(TotpInfo.class, "Unique", "Test");
+        byte[] secret = target.getInfo().getSecret();
+
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            fillNewEntry(target, secret);
+
+            // Make saving the vault fail, see testOverwriteFailedSave
+            File blocker = new File(getApp().getFilesDir(), VaultRepository.FILENAME + ".new");
+            assertTrue(blocker.mkdir());
+            try {
+                onView(withId(R.id.action_save)).perform(click());
+            } finally {
+                assertTrue(blocker.delete());
+            }
+
+            // Since saving failed, we should still be on the edit screen and the new entry
+            // should not have been left behind in memory
+            onView(withId(R.id.action_save)).check(matches(isDisplayed()));
+            List<VaultEntry> entries = new ArrayList<>(vault.getEntries());
+            assertEquals(oldEntries.size(), entries.size());
+            for (int i = 0; i < oldEntries.size(); i++) {
+                assertSame(oldEntries.get(i), entries.get(i));
+            }
+            assertEquals(uuids(oldEntries), uuids(readEntriesFromDisk()));
+
+            // Trying again through the discard dialog should save the entry, without
+            // treating it as a duplicate of itself
+            onView(isRoot()).perform(pressBack());
+            onView(withText(R.string.discard_changes)).inRoot(RootMatchers.isDialog()).check(matches(isDisplayed()));
+            onView(withId(android.R.id.button1)).perform(click());
+
+            entries = new ArrayList<>(vault.getEntries());
+            assertEquals(oldEntries.size() + 1, entries.size());
+            assertEquals(uuids(oldEntries), uuids(entries.subList(0, oldEntries.size())));
+            VaultEntry newEntry = entries.get(oldEntries.size());
+            assertTrue(newEntry.hasSameNameAndIssuer(target));
+            assertArrayEquals(secret, newEntry.getInfo().getSecret());
+            assertEquals(uuids(entries), uuids(readEntriesFromDisk()));
+        }
+    }
+
+    @Test
+    public void testDeleteFailedSave() throws Exception {
+        VaultRepository vault = _vaultManager.getVault();
+        List<VaultEntry> oldEntries = new ArrayList<>(vault.getEntries());
+        VaultEntry target = oldEntries.get(1);
+
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            // Open the entry for editing
+            AtomicInteger position = new AtomicInteger();
+            scenario.onActivity(activity -> {
+                RecyclerView view = activity.findViewById(R.id.rvKeyProfiles);
+                position.set(((EntryAdapter) view.getAdapter()).getEntryPosition(target));
+            });
+            onView(withId(R.id.rvKeyProfiles)).perform(RecyclerViewActions.actionOnItemAtPosition(position.get(), longClick()));
+            onView(withId(R.id.action_edit)).perform(click());
+
+            // Make saving the vault fail, see testOverwriteFailedSave
+            File blocker = new File(getApp().getFilesDir(), VaultRepository.FILENAME + ".new");
+            assertTrue(blocker.mkdir());
+            try {
+                deleteEntry();
+            } finally {
+                assertTrue(blocker.delete());
+            }
+
+            // Since saving failed, we should still be on the edit screen and the entry
+            // should still be in the vault, both in memory and on disk
+            onView(withId(R.id.action_save)).check(matches(isDisplayed()));
+            List<VaultEntry> entries = new ArrayList<>(vault.getEntries());
+            assertEquals(oldEntries.size(), entries.size());
+            for (int i = 0; i < oldEntries.size(); i++) {
+                assertSame(oldEntries.get(i), entries.get(i));
+            }
+            assertEquals(uuids(oldEntries), uuids(readEntriesFromDisk()));
+
+            // Trying again should delete the entry
+            deleteEntry();
+            List<UUID> expected = uuids(oldEntries);
+            expected.remove(target.getUUID());
+            assertEquals(expected, uuids(new ArrayList<>(vault.getEntries())));
+            assertEquals(expected, uuids(readEntriesFromDisk()));
+            assertEquals(expected, uuids(getShownEntries(scenario)));
+        }
+    }
+
+    private void deleteEntry() {
+        openActionBarOverflowOrOptionsMenu(InstrumentationRegistry.getInstrumentation().getTargetContext());
+        onView(withText(R.string.action_delete)).perform(click());
+        onView(withId(android.R.id.button1)).perform(click());
+    }
+
+    private void enterNewEntry(VaultEntry target, byte[] secret) {
+        fillNewEntry(target, secret);
+        onView(withId(R.id.action_save)).perform(click());
     }
 
     private void fillNewEntry(VaultEntry target, byte[] secret) {
