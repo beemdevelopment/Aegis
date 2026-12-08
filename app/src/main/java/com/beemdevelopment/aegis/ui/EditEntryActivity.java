@@ -935,18 +935,13 @@ public class EditEntryActivity extends AegisActivity {
                         VaultRepository vault = _vaultManager.getVault();
                         List<VaultEntry> oldEntries = new ArrayList<>(vault.getEntries());
 
-                        for (VaultEntry dup : duplicates) {
-                            vault.removeEntry(dup);
-                        }
-                        if (vault.isEntryDuplicate(newEntry)) {
-                            vault.replaceEntry(newEntry);
-                        } else {
-                            vault.addEntry(newEntry);
-                        }
+                        // Have the new entry take over the position of the first entry it
+                        // replaces, instead of it ending up at the bottom of the list
+                        vault.replaceEntries(duplicates, newEntry);
 
                         dialog.dismiss();
                         if (!saveAndFinish(newEntry, false)) {
-                            // The removed entries are still present in the vault file if saving
+                            // The replaced entries are still present in the vault file if saving
                             // failed. Put them back in memory too, so that they're not deleted by
                             // a later save if the user decides to abandon the overwrite.
                             vault.restoreEntries(oldEntries);

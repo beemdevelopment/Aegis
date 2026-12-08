@@ -64,6 +64,36 @@ public class OverwriteEntryTest extends AegisTest {
     }
 
     @Test
+    public void testOverwriteSingleEntry() throws Exception {
+        VaultEntry target = new ArrayList<>(_vaultManager.getVault().getEntries()).get(1);
+        List<VaultEntry> oldEntries = new ArrayList<>(_vaultManager.getVault().getEntries());
+        byte[] secret = CryptoUtils.generateRandomBytes(20);
+
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            enterNewEntry(target, secret);
+            confirmOverwrite(target, 1);
+            assertOverwritten(scenario, oldEntries, target, secret);
+        }
+    }
+
+    @Test
+    public void testOverwriteMultipleEntries() throws Exception {
+        // Add a second entry with the same name and issuer to the end of the vault
+        VaultRepository vault = _vaultManager.getVault();
+        VaultEntry target = new ArrayList<>(vault.getEntries()).get(1);
+        vault.addEntry(generateEntry(TotpInfo.class, target.getName(), target.getIssuer()));
+        _vaultManager.save();
+        List<VaultEntry> oldEntries = new ArrayList<>(vault.getEntries());
+        byte[] secret = CryptoUtils.generateRandomBytes(20);
+
+        try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
+            enterNewEntry(target, secret);
+            confirmOverwrite(target, 2);
+            assertOverwritten(scenario, oldEntries, target, secret);
+        }
+    }
+
+    @Test
     public void testOverwriteFailedSave() throws Exception {
         VaultRepository vault = _vaultManager.getVault();
         List<VaultEntry> oldEntries = new ArrayList<>(vault.getEntries());
@@ -252,11 +282,12 @@ public class OverwriteEntryTest extends AegisTest {
         List<VaultEntry> duplicates = oldEntries.stream()
                 .filter(e -> e.hasSameNameAndIssuer(target))
                 .collect(Collectors.toList());
+        int position = oldEntries.indexOf(duplicates.get(0));
 
-        // The duplicates should have been removed and the new entry added to the end
+        // The new entry should have taken over the position of the first duplicate
         List<VaultEntry> newEntries = new ArrayList<>(_vaultManager.getVault().getEntries());
         assertEquals(oldEntries.size() - duplicates.size() + 1, newEntries.size());
-        VaultEntry newEntry = newEntries.get(newEntries.size() - 1);
+        VaultEntry newEntry = newEntries.get(position);
         assertTrue(newEntry.hasSameNameAndIssuer(target));
         assertArrayEquals(secret, newEntry.getInfo().getSecret());
         assertFalse(oldEntries.stream().anyMatch(e -> e.getUUID().equals(newEntry.getUUID())));
@@ -266,7 +297,7 @@ public class OverwriteEntryTest extends AegisTest {
                 .filter(e -> !duplicates.contains(e))
                 .map(VaultEntry::getUUID)
                 .collect(Collectors.toList());
-        expected.add(newEntry.getUUID());
+        expected.add(position, newEntry.getUUID());
         assertEquals(expected, uuids(newEntries));
 
         // The same should be true for the vault file on disk

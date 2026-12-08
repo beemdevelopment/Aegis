@@ -254,6 +254,32 @@ public class VaultRepository {
     }
 
     /**
+     * Replaces the given old entries with the given new entry. The old entries are
+     * removed from the vault and the new entry takes over the position of the first of
+     * the given old entries. If the new entry is not in the vault yet, it is added.
+     */
+    public void replaceEntries(Collection<VaultEntry> oldEntries, VaultEntry newEntry) {
+        if (isEntryDuplicate(newEntry)) {
+            replaceEntry(newEntry);
+        } else {
+            addEntry(newEntry);
+        }
+
+        boolean isFirst = true;
+        for (VaultEntry oldEntry : oldEntries) {
+            // The new entry may already have been present in the vault and be one of
+            // the entries to replace, in which case it shouldn't be removed
+            if (!oldEntry.getUUID().equals(newEntry.getUUID())) {
+                if (isFirst) {
+                    moveEntry(newEntry, oldEntry);
+                }
+                removeEntry(oldEntry);
+            }
+            isFirst = false;
+        }
+    }
+
+    /**
      * Replaces all entries in the vault with the given entries, in the given order. This
      * can be used to roll back changes to the entries, by passing a copy of the result
      * of {@link #getEntries()} that was made before the changes.

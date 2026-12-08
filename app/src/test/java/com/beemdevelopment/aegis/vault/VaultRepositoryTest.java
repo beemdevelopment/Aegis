@@ -35,6 +35,77 @@ public class VaultRepositoryTest {
     }
 
     @Test
+    public void testReplaceEntriesSingle() {
+        // replacing a single entry puts the new entry in the position of the old one
+        VaultEntry newEntry = _entries.get(5);
+        _vault.replaceEntries(Collections.singletonList(_entries.get(1)), newEntry);
+        assertEntries(_entries.get(0), newEntry, _entries.get(2), _entries.get(3), _entries.get(4));
+        assertSame(newEntry, _vault.getEntryByUUID(newEntry.getUUID()));
+    }
+
+    @Test
+    public void testReplaceEntriesFirstAndLast() {
+        VaultEntry newEntry = _entries.get(5);
+        _vault.replaceEntries(Collections.singletonList(_entries.get(0)), newEntry);
+        assertEntries(newEntry, _entries.get(1), _entries.get(2), _entries.get(3), _entries.get(4));
+
+        VaultEntry newEntry2 = _entries.get(6);
+        _vault.replaceEntries(Collections.singletonList(_entries.get(4)), newEntry2);
+        assertEntries(newEntry, _entries.get(1), _entries.get(2), _entries.get(3), newEntry2);
+    }
+
+    @Test
+    public void testReplaceEntriesMultiple() {
+        // replacing multiple entries puts the new entry in the position of the first old one
+        VaultEntry newEntry = _entries.get(5);
+        _vault.replaceEntries(Arrays.asList(_entries.get(1), _entries.get(3), _entries.get(4)), newEntry);
+        assertEntries(_entries.get(0), newEntry, _entries.get(2));
+    }
+
+    @Test
+    public void testReplaceEntriesAll() {
+        VaultEntry newEntry = _entries.get(5);
+        _vault.replaceEntries(new ArrayList<>(_vault.getEntries()), newEntry);
+        assertEntries(newEntry);
+    }
+
+    @Test
+    public void testReplaceEntriesNewEntryInVault() {
+        // if the new entry is already in the vault, it's moved to the position of the first old entry
+        VaultEntry newEntry = Cloner.clone(_entries.get(4));
+        _vault.replaceEntries(Arrays.asList(_entries.get(1), _entries.get(2)), newEntry);
+        assertEntries(_entries.get(0), newEntry, _entries.get(3));
+        assertSame(newEntry, _vault.getEntryByUUID(newEntry.getUUID()));
+
+        // also if the new entry comes before the first old entry
+        newEntry = Cloner.clone(_entries.get(0));
+        _vault.replaceEntries(Collections.singletonList(_entries.get(3)), newEntry);
+        assertEntries(_entries.get(4), newEntry);
+        assertSame(newEntry, _vault.getEntryByUUID(newEntry.getUUID()));
+    }
+
+    @Test
+    public void testReplaceEntriesNewEntryIsOldEntry() {
+        // if the new entry is the first of the old entries, it stays where it is
+        VaultEntry newEntry = Cloner.clone(_entries.get(1));
+        _vault.replaceEntries(Arrays.asList(_entries.get(1), _entries.get(3)), newEntry);
+        assertEntries(_entries.get(0), newEntry, _entries.get(2), _entries.get(4));
+        assertSame(newEntry, _vault.getEntryByUUID(newEntry.getUUID()));
+
+        // if it's one of the other old entries, it's moved to the position of the first old entry
+        newEntry = Cloner.clone(_entries.get(4));
+        _vault.replaceEntries(Arrays.asList(_entries.get(0), _entries.get(4)), newEntry);
+        assertEntries(newEntry, _entries.get(1), _entries.get(2));
+        assertSame(newEntry, _vault.getEntryByUUID(newEntry.getUUID()));
+
+        // replacing an entry with only itself doesn't change the order
+        newEntry = Cloner.clone(_entries.get(1));
+        _vault.replaceEntries(Collections.singletonList(_entries.get(1)), newEntry);
+        assertEntries(_entries.get(4), newEntry, _entries.get(2));
+        assertSame(newEntry, _vault.getEntryByUUID(newEntry.getUUID()));
+    }
+
+    @Test
     public void testRestoreEntries() {
         // restoring a copy of the entries undoes removals and additions, including the order
         List<VaultEntry> oldEntries = new ArrayList<>(_vault.getEntries());
