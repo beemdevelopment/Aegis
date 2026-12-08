@@ -94,7 +94,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 public class EditEntryActivity extends AegisActivity {
@@ -503,30 +502,22 @@ public class EditEntryActivity extends AegisActivity {
     }
 
     private void discardAndFinish() {
-        AtomicReference<String> msg = new AtomicReference<>();
-        AtomicReference<VaultEntry> entry = new AtomicReference<>();
+        VaultEntry entry = null;
         try {
-            entry.set(parseEntry());
-        } catch (ParseException e) {
-            msg.set(e.getMessage());
+            entry = parseEntry();
+        } catch (ParseException ignored) {
+            // onSave parses the entry again and shows the error
         }
 
-        if (!hasUnsavedChanges(entry.get())) {
+        if (!hasUnsavedChanges(entry)) {
             finish();
             return;
         }
 
-        // ask for confirmation if the entry has been changed
+        // ask for confirmation if the entry has been changed. saving goes through onSave,
+        // so that new entries are checked for duplicates here too
         Dialogs.showDiscardDialog(EditEntryActivity.this,
-                (dialog, which) -> {
-                    // if the entry couldn't be parsed, we show an error dialog
-                    if (msg.get() != null) {
-                        onSaveError(msg.get());
-                        return;
-                    }
-
-                    addAndFinish(entry.get());
-                },
+                (dialog, which) -> onSave(),
                 (dialog, which) -> finish()
         );
     }
