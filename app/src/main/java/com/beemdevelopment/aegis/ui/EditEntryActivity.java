@@ -302,6 +302,10 @@ public class EditEntryActivity extends AegisActivity {
             _selectedGroups.addAll(groups);
             _textGroup.setText(text);
         }
+        if (savedInstanceState != null) {
+            // the group field's text is restored by the view, the selection behind it is not
+            _selectedGroups = (ArrayList<UUID>) savedInstanceState.getSerializable("selectedGroups");
+        }
 
         // Update the icon if the issuer or name has changed
         _textIssuer.addTextChangedListener(_nameChangeListener);
@@ -379,6 +383,12 @@ public class EditEntryActivity extends AegisActivity {
 
         _textUsageCount.setText(_prefs.getUsageCount(entryUUID).toString());
         setLastUsedTimestamp(_prefs.getLastUsedTimestamp(entryUUID));
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putSerializable("selectedGroups", new ArrayList<>(_selectedGroups));
     }
 
     private void showGroupSelectionDialog() {
