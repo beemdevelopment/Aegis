@@ -200,7 +200,9 @@ public class Dialogs {
         }
         input.addTextChangedListener(new SimpleTextWatcher(text -> {
             if (buttonOK.get() != null) {
-                buttonOK.get().setEnabled(!text.toString().isEmpty());
+                // spaces are valid in a password, but a blank name is ignored by the listeners
+                String value = isSecret ? text.toString() : text.toString().trim();
+                buttonOK.get().setEnabled(!value.isEmpty());
             }
         }));
         TextInputLayout inputLayout = view.findViewById(R.id.text_input_layout);
