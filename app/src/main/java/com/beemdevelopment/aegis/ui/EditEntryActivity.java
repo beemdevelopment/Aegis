@@ -914,7 +914,7 @@ public class EditEntryActivity extends AegisActivity {
                     newEntry.getName()
             );
 
-            new MaterialAlertDialogBuilder(this)
+            Dialogs.showSecureDialog(new MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.dialog_duplicate_entry_overwrite_dialog_title)
                     .setMessage(message)
                     .setPositiveButton(R.string.action_delete, (d, which) -> {
@@ -926,7 +926,7 @@ public class EditEntryActivity extends AegisActivity {
                         addAndFinish(newEntry);
                     })
                     .setNegativeButton(android.R.string.no, null)
-                    .show();
+                    .create());
         });
 
         String finalNewName = newName;
