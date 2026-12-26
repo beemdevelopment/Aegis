@@ -133,10 +133,8 @@ public class AssignIconsActivity extends AegisActivity implements AssignIconAdap
                 }
 
                 VaultEntryIcon icon = new VaultEntryIcon(iconBytes, selectedEntry.getNewIcon().getIconType());
-                entry.setIcon(icon);
+                _vaultManager.getVault().editEntry(entry, newEntry -> newEntry.setIcon(icon));
                 uuids.add(entry.getUUID());
-
-                _vaultManager.getVault().replaceEntry(entry);
             }
         }
 
