@@ -187,6 +187,21 @@ public class EntryAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> 
         replaceEntryList(new EntryList());
     }
 
+    /**
+     * Forces the given entries to be rebound. This is needed when an entry was
+     * mutated in place (for example when its icon was changed by
+     * AssignIconsActivity), because the old and new entry lists then hold the
+     * same instance and DiffUtil cannot detect that its contents changed.
+     */
+    public void notifyEntriesChanged(Collection<UUID> entryUUIDs) {
+        List<VaultEntry> shownEntries = _entryList.getShownEntries();
+        for (int i = 0; i < shownEntries.size(); i++) {
+            if (entryUUIDs.contains(shownEntries.get(i).getUUID())) {
+                notifyItemChanged(_entryList.translateEntryIndexToPos(i));
+            }
+        }
+    }
+
     public int translateEntryPosToIndex(int position) {
         return _entryList.translateEntryPosToIndex(position);
     }

@@ -160,7 +160,7 @@ public class MainActivity extends AegisActivity implements EntryListView.Listene
                 if (activityResult.getResultCode() != RESULT_OK || activityResult.getData() == null) {
                     return;
                 }
-                onAssignIconsResult();
+                onAssignIconsResult(activityResult.getData());
             });
 
     private final ActivityResultLauncher<Intent> preferenceResultLauncher =
@@ -631,9 +631,18 @@ public class MainActivity extends AegisActivity implements EntryListView.Listene
         }
     }
 
-    private void onAssignIconsResult() {
+    private void onAssignIconsResult(Intent intent) {
         if (_loaded) {
             _entryListView.setEntries(_vaultManager.getVault().getEntries());
+
+            // AssignIconsActivity mutates the entries in place, so DiffUtil
+            // sees the same instances in the old and new lists and does not
+            // rebind them. Force a rebind of the entries whose icon changed,
+            // otherwise the list keeps showing the old icon.
+            ArrayList<UUID> entryUUIDs = (ArrayList<UUID>) intent.getSerializableExtra("entryUUIDs");
+            if (entryUUIDs != null) {
+                _entryListView.refreshEntries(entryUUIDs);
+            }
         }
     }
 

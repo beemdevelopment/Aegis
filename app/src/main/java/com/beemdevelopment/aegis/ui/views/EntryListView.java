@@ -504,6 +504,10 @@ public class EntryListView extends Fragment implements EntryAdapter.Listener {
         updateEmptyState();
     }
 
+    public void refreshEntries(Collection<UUID> entryUUIDs) {
+        _adapter.notifyEntriesChanged(entryUUIDs);
+    }
+
     public void clearEntries() {
         _adapter.clearEntries();
         updateEmptyState();
