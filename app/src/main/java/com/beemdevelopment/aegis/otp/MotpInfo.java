@@ -31,9 +31,9 @@ public class MotpInfo extends TotpInfo {
     }
 
     @Override
-    public String getOtp(long time) {
-        if (_pin == null) {
-            throw new IllegalStateException("PIN must be set before generating an OTP");
+    public String getOtp(long time) throws OtpInfoException {
+        if (_pin == null || _pin.isEmpty()) {
+            throw new OtpInfoException("PIN must be set before generating an OTP");
         }
 
         try {
@@ -53,7 +53,9 @@ public class MotpInfo extends TotpInfo {
     public JSONObject toJson() {
         JSONObject result = super.toJson();
         try {
-            result.put("pin", getPin());
+            // JSONObject.put(String, Object) removes the key when the value
+            // is null, which would make the vault fail to load on reload.
+            result.put("pin", getPin() != null ? getPin() : "");
         } catch (JSONException e) {
             throw new RuntimeException(e);
         }

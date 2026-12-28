@@ -129,10 +129,15 @@ public abstract class OtpInfo implements Serializable {
                     info = new HotpInfo(secret, algo, digits, obj.getLong("counter"));
                     break;
                 case YandexInfo.ID:
-                    info = new YandexInfo(secret, obj.getString("pin"));
+                    // optString instead of getString: vaults saved by older
+                    // versions may be missing the "pin" key entirely (see
+                    // #1866). Load such entries with an empty PIN so the
+                    // vault opens and the user can fix the entry, instead
+                    // of failing to load the whole vault.
+                    info = new YandexInfo(secret, obj.optString("pin", ""));
                     break;
                 case MotpInfo.ID:
-                    info = new MotpInfo(secret, obj.getString("pin"));
+                    info = new MotpInfo(secret, obj.optString("pin", ""));
                     break;
                 default:
                     throw new OtpInfoException("unsupported otp type: " + type);

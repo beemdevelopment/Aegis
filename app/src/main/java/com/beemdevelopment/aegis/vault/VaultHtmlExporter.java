@@ -73,9 +73,11 @@ public class VaultHtmlExporter {
                 appendRow(ps, "-");
             }
             if (info instanceof YandexInfo) {
-                appendRow(ps, ((YandexInfo) info).getPin());
+                String pin = ((YandexInfo) info).getPin();
+                appendRow(ps, pin != null && !pin.isEmpty() ? pin : "-");
             } else if (info instanceof MotpInfo) {
-                appendRow(ps, ((MotpInfo) info).getPin());
+                String pin = ((MotpInfo) info).getPin();
+                appendRow(ps, pin != null && !pin.isEmpty() ? pin : "-");
             } else {
                 appendRow(ps, "-");
             }

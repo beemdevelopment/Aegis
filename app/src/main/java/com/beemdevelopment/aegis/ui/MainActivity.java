@@ -731,15 +731,33 @@ public class MainActivity extends AegisActivity implements EntryListView.Listene
         if (entries.size() == 1) {
             startEditEntryActivityForNew(entries.get(0));
         } else if (entries.size() > 1) {
+            // Entries are added to the vault directly here, without going
+            // through the entry editor, so there is no chance to prompt for
+            // a missing mOTP/Yandex PIN. Skip such entries and report them
+            // instead of saving entries that crash the list and corrupt
+            // the vault on reload (see #1866).
+            List<CharSequence> errors = new ArrayList<>();
+            int imported = 0;
             for (VaultEntry entry: entries) {
-                _vaultManager.getVault().addEntry(entry);
+                if (GoogleAuthInfo.isPinMissing(entry.getInfo())) {
+                    errors.add(String.format("%s (%s): %s entry is missing its PIN; add it manually so the PIN can be entered",
+                            entry.getIssuer(), entry.getName(), entry.getInfo().getType()));
+                } else {
+                    _vaultManager.getVault().addEntry(entry);
+                    imported++;
+                }
             }
 
             if (saveAndBackupVault()) {
-                Toast.makeText(this, getResources().getQuantityString(R.plurals.added_new_entries, entries.size(), entries.size()), Toast.LENGTH_LONG).show();
+                Toast.makeText(this, getResources().getQuantityString(R.plurals.added_new_entries, imported, imported), Toast.LENGTH_LONG).show();
             }
 
             _entryListView.setEntries(_vaultManager.getVault().getEntries());
+
+            if (!errors.isEmpty()) {
+                Dialogs.showMultiErrorDialog(this, R.string.import_error_title,
+                        getString(R.string.unable_to_read_qrcode_files, imported, entries.size()), errors, null);
+            }
         }
     }
 
