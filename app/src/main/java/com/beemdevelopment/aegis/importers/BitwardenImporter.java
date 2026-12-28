@@ -104,6 +104,10 @@ public class BitwardenImporter extends DatabaseImporter {
         private static VaultEntry convertEntry(String obj) throws DatabaseImporterEntryException {
             try {
                 GoogleAuthInfo info = BitwardenImporter.parseUri(obj);
+                if (info.isPinMissing()) {
+                    throw new DatabaseImporterEntryException(
+                            "mOTP/Yandex entry is missing its PIN; add it manually so the PIN can be entered", obj);
+                }
                 return new VaultEntry(info);
             } catch (GoogleAuthInfoException | EncodingException | OtpInfoException | URISyntaxException e) {
                 throw new DatabaseImporterEntryException(e, obj);

@@ -195,6 +195,10 @@ public class ProtonAuthenticatorImporter extends DatabaseImporter {
                     }
 
                     GoogleAuthInfo info = GoogleAuthInfo.parseUri(uri);
+                    if (info.isPinMissing()) {
+                        throw new DatabaseImporterEntryException(
+                                "mOTP/Yandex entry is missing its PIN; add it manually so the PIN can be entered", uriString);
+                    }
                     return new VaultEntry(info.getOtpInfo(), name, info.getIssuer());
                 } catch (GoogleAuthInfoException | OtpInfoException | EncodingException e) {
                     throw new DatabaseImporterEntryException(e, uriString);

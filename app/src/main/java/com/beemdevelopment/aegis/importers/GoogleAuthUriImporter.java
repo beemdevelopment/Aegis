@@ -69,6 +69,10 @@ public class GoogleAuthUriImporter extends DatabaseImporter {
         private static VaultEntry convertEntry(String line) throws DatabaseImporterEntryException {
             try {
                 GoogleAuthInfo info = GoogleAuthInfo.parseUri(line);
+                if (info.isPinMissing()) {
+                    throw new DatabaseImporterEntryException(
+                            "mOTP/Yandex entry is missing its PIN; add it manually so the PIN can be entered", line);
+                }
                 return new VaultEntry(info);
             } catch (GoogleAuthInfoException e) {
                 throw new DatabaseImporterEntryException(e, line);

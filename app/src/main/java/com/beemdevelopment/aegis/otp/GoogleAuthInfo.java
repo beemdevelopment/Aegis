@@ -275,6 +275,33 @@ public class GoogleAuthInfo implements Transferable, Serializable {
         return _info;
     }
 
+    /**
+     * mOTP and Yandex entries cannot generate codes without a PIN, but the
+     * URI formats do not require one to be present ({@code motp://} URIs
+     * never carry one). {@link #parseUri} therefore leaves the PIN unset so
+     * that the single-entry flow can prompt for it in the entry editor.
+     * Bulk import paths, which add entries to the vault directly, must
+     * reject entries for which this returns {@code true} instead of saving
+     * them: a saved entry without a PIN crashes the entry list and, because
+     * the {@code pin} key used to be dropped during serialization, made the
+     * whole vault fail to load on the next unlock.
+     */
+    public boolean isPinMissing() {
+        return isPinMissing(_info);
+    }
+
+    public static boolean isPinMissing(OtpInfo info) {
+        if (info instanceof MotpInfo) {
+            String pin = ((MotpInfo) info).getPin();
+            return pin == null || pin.isEmpty();
+        }
+        if (info instanceof YandexInfo) {
+            String pin = ((YandexInfo) info).getPin();
+            return pin == null || pin.isEmpty();
+        }
+        return false;
+    }
+
     @Override
     public Uri getUri() {
         Uri.Builder builder = new Uri.Builder();
@@ -306,7 +333,10 @@ public class GoogleAuthInfo implements Transferable, Serializable {
             builder.appendQueryParameter("secret", Base32.encode(_info.getSecret()));
 
             if (_info instanceof YandexInfo) {
-                builder.appendQueryParameter("pin", Base32.encode(((YandexInfo) _info).getPin()));
+                String pin = ((YandexInfo) _info).getPin();
+                if (pin != null && !pin.isEmpty()) {
+                    builder.appendQueryParameter("pin", Base32.encode(pin));
+                }
             }
         }
 
