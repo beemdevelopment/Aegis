@@ -78,9 +78,15 @@ public abstract class IntroBaseActivity extends AegisActivity implements IntroAc
 
     @Override
     public void goToNextSlide() {
+        if (_pager.getScrollState() != ViewPager2.SCROLL_STATE_IDLE) {
+            return;
+        }
         int pos = _pager.getCurrentItem();
         if (pos != _slides.size() - 1) {
-            SlideFragment currentSlide = _currentSlide.get();
+            SlideFragment currentSlide = _currentSlide != null ? _currentSlide.get() : null;
+            if (currentSlide == null || !currentSlide.getClass().equals(_slides.get(pos))) {
+                return;
+            }
             if (currentSlide.isFinished()) {
                 currentSlide.onSaveIntroState(_state);
                 setPagerPosition(pos, 1);
