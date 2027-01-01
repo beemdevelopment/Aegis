@@ -139,6 +139,9 @@ public abstract class Slot extends UUIDMap.Value {
                             obj.getInt("p"),
                             Hex.decode(obj.getString("salt"))
                     );
+                    if (!scryptParams.isValid()) {
+                        throw new SlotException("invalid scrypt parameters");
+                    }
                     boolean repaired = obj.optBoolean("repaired", false);
                     boolean isBackup = obj.optBoolean("is_backup", false);
                     slot = new PasswordSlot(uuid, key, keyParams, scryptParams, repaired, isBackup);
@@ -149,7 +152,7 @@ public abstract class Slot extends UUIDMap.Value {
                 default:
                     throw new SlotException("unrecognized slot type");
             }
-        } catch (JSONException | EncodingException e) {
+        } catch (JSONException | EncodingException | IllegalArgumentException e) {
             throw new SlotException(e);
         }
 

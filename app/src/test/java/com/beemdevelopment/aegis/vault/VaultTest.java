@@ -1,9 +1,13 @@
 package com.beemdevelopment.aegis.vault;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 import com.beemdevelopment.aegis.util.IOUtils;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.junit.Test;
 
 import java.io.IOException;
@@ -27,6 +31,29 @@ public class VaultTest {
         // After saving to and loading from the new format, the same checks should still pass
         vault = Vault.fromJson(vault.toJson());
         checkGroups(vault);
+    }
+
+    @Test
+    public void testInvalidUuids() throws JSONException, VaultEntryException {
+        VaultEntry.fromJson(createEntryJson());
+        JSONObject entry = createEntryJson().put("uuid", "x");
+        assertThrows(VaultEntryException.class, () -> VaultEntry.fromJson(entry));
+        JSONObject groupedEntry = createEntryJson().put("groups", new JSONArray().put("x"));
+        assertThrows(VaultEntryException.class, () -> VaultEntry.fromJson(groupedEntry));
+        JSONObject group = new JSONObject().put("uuid", "x").put("name", "group1");
+        assertThrows(VaultEntryException.class, () -> VaultGroup.fromJson(group));
+    }
+
+    private static JSONObject createEntryJson() throws JSONException {
+        return new JSONObject()
+                .put("type", "totp")
+                .put("name", "name")
+                .put("issuer", "issuer")
+                .put("info", new JSONObject()
+                        .put("secret", "4SJHB4GSD43FZBAI7C2HLRJGPQ")
+                        .put("algo", "SHA1")
+                        .put("digits", 6)
+                        .put("period", 30));
     }
 
     private static void checkGroups(Vault vault) {
