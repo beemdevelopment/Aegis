@@ -39,7 +39,7 @@ public class VaultGroup extends UUIDMap.Value {
             String groupName = obj.getString("name");
 
             return new VaultGroup(uuid, groupName);
-        } catch (JSONException e) {
+        } catch (JSONException | IllegalArgumentException e) {
             throw new VaultEntryException(e);
         }
     }

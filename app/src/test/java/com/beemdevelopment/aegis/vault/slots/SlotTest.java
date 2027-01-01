@@ -7,6 +7,8 @@ import com.beemdevelopment.aegis.crypto.CryptoUtils;
 import com.beemdevelopment.aegis.crypto.MasterKey;
 import com.beemdevelopment.aegis.crypto.SCryptParameters;
 
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -175,5 +177,37 @@ public class SlotTest {
         expected = new SlotList();
         expected.add(passwordSlot);
         assertArrayEquals(expected.getValues().toArray(), actual.getValues().toArray());
+    }
+
+    @Test
+    public void testPasswordSlotInvalidScryptParams() throws JSONException, SlotException {
+        Slot.fromJson(createPasswordSlotJson(1 << 15, 8, 1));
+
+        int[][] invalidParams = {
+                {0, 8, 1}, {1, 8, 1}, {-2, 8, 1}, {3, 8, 1}, {Integer.MIN_VALUE, 8, 1},
+                {1 << 15, 0, 1}, {1 << 16, 1, 1}, {1 << 15, 1 << 22, 1},
+                {1 << 15, 8, 0}, {1 << 15, 8, 1 << 18}
+        };
+        for (int[] params : invalidParams) {
+            JSONObject obj = createPasswordSlotJson(params[0], params[1], params[2]);
+            assertThrows(SlotException.class, () -> Slot.fromJson(obj));
+        }
+    }
+
+    @Test
+    public void testSlotInvalidUuid() throws JSONException {
+        JSONObject obj = createPasswordSlotJson(1 << 15, 8, 1).put("uuid", "x");
+        assertThrows(SlotException.class, () -> Slot.fromJson(obj));
+    }
+
+    private static JSONObject createPasswordSlotJson(int n, int r, int p) throws JSONException {
+        return new JSONObject()
+                .put("type", Slot.TYPE_PASSWORD)
+                .put("key", "00")
+                .put("key_params", new JSONObject().put("nonce", "00").put("tag", "00"))
+                .put("n", n)
+                .put("r", r)
+                .put("p", p)
+                .put("salt", "00");
     }
 }

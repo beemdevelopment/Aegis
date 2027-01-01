@@ -113,7 +113,7 @@ public class VaultEntry extends UUIDMap.Value {
             }
 
             return entry;
-        } catch (OtpInfoException | JSONException e) {
+        } catch (OtpInfoException | JSONException | IllegalArgumentException e) {
             throw new VaultEntryException(e);
         }
     }
