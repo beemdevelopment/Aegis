@@ -525,7 +525,9 @@ public class EditEntryActivity extends AegisActivity {
                         return;
                     }
 
-                    addAndFinish(entry.get());
+                    // go through onSave() so that the duplicate entry check
+                    // also applies when saving through this dialog
+                    onSave();
                 },
                 (dialog, which) -> finish()
         );
